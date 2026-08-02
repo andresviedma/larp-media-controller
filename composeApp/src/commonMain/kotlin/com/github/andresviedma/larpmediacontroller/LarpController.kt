@@ -14,13 +14,18 @@ import com.github.andresviedma.larpmediacontroller.sound.SoundController
 import com.github.andresviedma.larpmediacontroller.sound.SoundControllerConfig
 import com.github.omarmiatello.yeelight.YeelightManager
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
+import kotlinx.coroutines.withContext
 import larp_media_controller.composeapp.generated.resources.Res
 import net.mamoe.yamlkt.Yaml
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import kotlin.coroutines.coroutineContext
 
 @OptIn(ExperimentalResourceApi::class)
 class LarpController private constructor(
@@ -91,46 +96,61 @@ class LarpController private constructor(
         larp.presets[preset]?.withFilledPresets()
 
     suspend fun reset() {
-        coroutineScope {
-            awaitAll(
-                async { musicController.reset() },
-                async { lightsController.reset() },
-                async { remoteVideoController?.reset() },
-                async { remoteMusicController?.reset() },
-                async { remoteSoundController?.reset() },
-            )
+        // Cancel everything unfinished
+        asyncLauncher.coroutineContext.cancelChildren()
+
+        withContext(Job()) {
+            coroutineScope {
+                awaitAll(
+                    async { musicController.reset() },
+                    async { lightsController.reset() },
+                    async { remoteVideoController?.reset() },
+                    async { remoteMusicController?.reset() },
+                    async { remoteSoundController?.reset() },
+                )
+            }
         }
     }
 
     suspend fun endOfScene() {
-        coroutineScope {
-            awaitAll(
-                async {
-                    lightsController.off()
-                    delay(2000)
-                    lightsController.reset()
-                },
-                async { musicController.reset() },
-                async { remoteVideoController?.reset() },
-                async { remoteMusicController?.reset() },
-                async { remoteSoundController?.reset() },
-            )
+        // Cancel everything unfinished
+        asyncLauncher.coroutineContext.cancelChildren()
+
+        withContext(Job()) {
+            coroutineScope {
+                awaitAll(
+                    async {
+                        lightsController.off()
+                        delay(2000)
+                        lightsController.reset()
+                    },
+                    async { musicController.reset() },
+                    async { remoteVideoController?.reset() },
+                    async { remoteMusicController?.reset() },
+                    async { remoteSoundController?.reset() },
+                )
+            }
         }
     }
 
     suspend fun off() {
-        coroutineScope {
-            awaitAll(
-                async {
-                    musicController.off()
-                    lightsController.off()
-                },
-                async {
-                    runCatching { remoteMusicController?.reset() }
-                    runCatching { remoteSoundController?.reset() }
-                    runCatching { remoteVideoController?.off() }
-                }
-            )
+        // Cancel everything unfinished
+        asyncLauncher.coroutineContext.cancelChildren()
+
+        withContext(Job()) {
+            coroutineScope {
+                awaitAll(
+                    async {
+                        musicController.off()
+                        lightsController.off()
+                    },
+                    async {
+                        runCatching { remoteMusicController?.reset() }
+                        runCatching { remoteSoundController?.reset() }
+                        runCatching { remoteVideoController?.off() }
+                    }
+                )
+            }
         }
     }
 

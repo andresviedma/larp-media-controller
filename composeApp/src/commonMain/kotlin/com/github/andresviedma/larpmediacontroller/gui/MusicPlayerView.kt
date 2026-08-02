@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.github.andresviedma.larpmediacontroller.LarpController
 import com.github.andresviedma.larpmediacontroller.asyncLauncher
 import korlibs.time.seconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -28,8 +29,9 @@ fun MusicPlayerView(larpController: LarpController) {
     var playback by remember { mutableStateOf(larpController.musicController.playbackStatus) }
 
     if (playbackUpdater == null) {
-        playbackUpdater = asyncLauncher.launch {
-            while(true) {
+        // Independent job so it's not cancelled on reset
+        playbackUpdater = asyncLauncher.launch(Job()) {
+            while (true) {
                 delay(500)
                 if (playbackSliderChangedValue == null) {
                     runCatching { playback = larpController.musicController.playbackStatus }
