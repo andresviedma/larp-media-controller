@@ -84,7 +84,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0-${getGitHash()}"
     }
     packaging {
         resources {
@@ -118,4 +118,12 @@ compose.desktop {
             packageVersion = "1.0.0"
         }
     }
+}
+
+fun getGitHash(): String {
+    return runCatching {
+        providers.exec {
+            commandLine("git", "rev-parse", "--short", "HEAD")
+        }.standardOutput.asText.get().trim()
+    }.getOrElse { "unknown" }
 }
