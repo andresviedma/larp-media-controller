@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 data class YeelightDevice(
     val id: String,
@@ -24,23 +25,46 @@ data class YeelightDevice(
     val sat: Int,
     val name: String,
     private val enableLog: Boolean = true,
+    private val persistentConnection: Boolean = true,
 ) {
     private val logger = KotlinLogging.logger {}
+    private val socket: PersistentSocket = PersistentSocket(ip, port, 4.seconds)
 
     suspend fun send(cmd: YeelightCmd): String? = withContext(Dispatchers.IO) {
-        aSocket(YeelightManager.ioSelector).tcp()
-            .connect(ip, port) { socketTimeout = 2000 }
-            .use { socket ->
-                socket.openWriteChannel(autoFlush = true).writeStringUtf8("${cmd.realCommand}\r\n")
-                    .also { if (enableLog) logger.info { "$id --> ${cmd.realCommand}" } }
-                try {
-                    socket.openReadChannel().readUTF8Line()
-                        .also { if (enableLog) logger.info { "$id <-- $it" } }
-                } catch (e: SocketTimeoutException) {
-                    if (enableLog) logger.error { "$id <-- !! Response Timeout !! (request: ${cmd.realCommand})" }
+        if (persistentConnection) {
+            try {
+                socket.withSocket { out, int ->
+                    logger.info { "** Before write" }
+                    out.writeStringUtf8("${cmd.realCommand}\r\n")
+                        .also { if (enableLog) logger.info { "$id --> ${cmd.realCommand}" } }
+                    // try {
+                    // int.readUTF8Line()
+                    // .also { if (enableLog) logger.info { "$id <-- $it" } }
+                    // } catch (e: SocketTimeoutException) {
+                    // if (enableLog) logger.error { "$id <-- !! Response Timeout !! (request: ${cmd.realCommand})" }
+                    // null
+                    // }
                     null
                 }
+            } catch (e: Throwable) {
+                logger.error { "ERROR lights: ${e.message}" }
+                null
             }
+        } else {
+            aSocket(YeelightManager.ioSelector).tcp()
+                .connect(ip, port) { socketTimeout = 2000 }
+                .use { socket ->
+                    socket.openWriteChannel(autoFlush = true).writeStringUtf8("${cmd.realCommand}\r\n")
+                        .also { if (enableLog) logger.info { "$id --> ${cmd.realCommand}" } }
+                    try {
+                        socket.openReadChannel().readUTF8Line()
+                            .also { if (enableLog) logger.info { "$id <-- $it" } }
+                    } catch (e: SocketTimeoutException) {
+                        if (enableLog) logger.error { "$id <-- !! Response Timeout !! (request: ${cmd.realCommand})" }
+                        null
+                    }
+                }
+        }
     }
 
     suspend fun getProperties(vararg propertiesNames: String) =
