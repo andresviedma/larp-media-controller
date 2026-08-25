@@ -115,6 +115,10 @@ data class YeelightDevice(
         effect: SpeedEffect = SpeedEffect.smooth,
         duration: Duration = 500.milliseconds
     ) = send(YeelightApi.setColorRgb(color, effect, duration))
+
+    suspend fun keepAlive() {
+        if (persistentConnection) socket.keepAlive()
+    }
 }
 
 fun String.toYeelightBulb(): YeelightDevice {

@@ -31,6 +31,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -98,12 +99,14 @@ class YeelightSocket(
 
     private val logger = KotlinLogging.logger {}
 
+    private var keepingAlive = false
+
     /**
      * Sends `{"id": <auto>, "method": method, "params": params}` and suspends for the
      * matching response. Retries transport failures with backoff; rethrows immediately
      * on [YeelightCommandException] or any non-transport error.
      */
-    suspend fun sendCommand(method: String, params: JsonArray = JsonArray(emptyList())): JsonObject {
+    suspend fun sendCommand(method: String, params: JsonArray = JsonArray(emptyList()), waitResponse: Boolean = true): JsonObject {
         var attemptsLeft = retries
         var attemptNumber = 0
 
@@ -120,15 +123,15 @@ class YeelightSocket(
                     put("params", params)
                 }
                 handle.writeChannel.writeStringUtf8(payload.toString() + "\r\n")
-                return withTimeout(timeout) { deferred.await() }
-            } catch (exception: CancellationException) {
-                pending.remove(id)
-                throw exception
+                return if (waitResponse) {
+                    withTimeout(timeout) { deferred.await() }
+                } else {
+                    JsonObject(emptyMap())
+                }
             } catch (exception: Exception) {
                 pending.remove(id)
 
                 val retryable = exception is IOException ||
-                        exception is SocketTimeoutException ||
                         exception is TimeoutCancellationException
                 if (!retryable) throw exception
 
@@ -146,6 +149,13 @@ class YeelightSocket(
                 attemptsLeft--
                 attemptNumber++
             }
+        }
+    }
+
+    suspend fun keepAlive() {
+        if (!keepingAlive) {
+            keepingAlive = true
+            startKeepAliveLoop()
         }
     }
 
@@ -190,9 +200,7 @@ class YeelightSocket(
         closeLocked()
 
         val newSocket = aSocket(YeelightManager.ioSelector).tcp()
-            .connect(ip, port) {
-                socketTimeout = timeout.inWholeMilliseconds
-            }
+            .connect(ip, port)
 
         val newWriteChannel = newSocket.openWriteChannel(autoFlush = true)
         val newReadChannel = newSocket.openReadChannel()
@@ -236,6 +244,16 @@ class YeelightSocket(
 
         logger.warn(failure) { "Reader loop for $ip:$port terminated" }
         invalidateConnection(epoch, failure)
+    }
+
+    private fun startKeepAliveLoop(): Job = scope.launch {
+        logger.info { "Starting keep-alive loop for device $ip" }
+        while (isActive) {
+            delay(2000)
+            runCatching {
+                sendCommand("get_prop", JsonArray(listOf(JsonPrimitive("name"))), waitResponse = false)
+            }
+        }
     }
 
     private fun handleLine(line: String) {

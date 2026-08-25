@@ -102,5 +102,8 @@ class LightConnection(
 
     private suspend fun getYeelightDevice(forceRefresh: Boolean = true): YeelightDevice? =
         (yeelightDevice ?: yeelightRoom.findDeviceById(bulb.deviceId, forceRefresh = forceRefresh))
-            .also { yeelightDevice = it }
+            .also {
+                yeelightDevice = it
+                if (bulb.keepAlive) it?.keepAlive()
+            }
 }
