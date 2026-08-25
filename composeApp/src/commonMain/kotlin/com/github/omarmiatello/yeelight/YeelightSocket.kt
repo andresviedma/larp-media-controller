@@ -2,7 +2,6 @@ package com.github.omarmiatello.yeelight
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.network.sockets.Socket
-import io.ktor.network.sockets.SocketTimeoutException
 import io.ktor.network.sockets.aSocket
 import io.ktor.network.sockets.openReadChannel
 import io.ktor.network.sockets.openWriteChannel
@@ -152,7 +151,7 @@ class YeelightSocket(
         }
     }
 
-    suspend fun keepAlive() {
+    fun keepAlive() {
         if (!keepingAlive) {
             keepingAlive = true
             startKeepAliveLoop()
@@ -165,6 +164,7 @@ class YeelightSocket(
         pending.values.toList().forEach { it.deferred.completeExceptionally(CancellationException("Socket shut down")) }
         pending.clear()
         scope.cancel()
+        keepingAlive = false
     }
 
     private data class ConnectionHandle(val writeChannel: ByteWriteChannel, val epoch: Int)

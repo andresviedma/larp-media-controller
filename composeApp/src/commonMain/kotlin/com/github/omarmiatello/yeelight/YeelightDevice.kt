@@ -116,7 +116,7 @@ data class YeelightDevice(
         duration: Duration = 500.milliseconds
     ) = send(YeelightApi.setColorRgb(color, effect, duration))
 
-    suspend fun keepAlive() {
+    fun keepAlive() {
         if (persistentConnection) socket.keepAlive()
     }
 }
