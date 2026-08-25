@@ -5,6 +5,7 @@ import io.ktor.network.sockets.*
 import io.ktor.utils.io.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -28,24 +29,12 @@ data class YeelightDevice(
     private val persistentConnection: Boolean = true,
 ) {
     private val logger = KotlinLogging.logger {}
-    private val socket: PersistentSocket = PersistentSocket(ip, port, 4.seconds)
+    private val socket: YeelightSocket = YeelightSocket(ip, port, timeout = 2.seconds)
 
     suspend fun send(cmd: YeelightCmd): String? = withContext(Dispatchers.IO) {
         if (persistentConnection) {
             try {
-                socket.withSocket { out, int ->
-                    logger.info { "** Before write" }
-                    out.writeStringUtf8("${cmd.realCommand}\r\n")
-                        .also { if (enableLog) logger.info { "$id --> ${cmd.realCommand}" } }
-                    // try {
-                    // int.readUTF8Line()
-                    // .also { if (enableLog) logger.info { "$id <-- $it" } }
-                    // } catch (e: SocketTimeoutException) {
-                    // if (enableLog) logger.error { "$id <-- !! Response Timeout !! (request: ${cmd.realCommand})" }
-                    // null
-                    // }
-                    null
-                }
+                socket.sendCommand(cmd.method, JsonArray(cmd.params)).toString()
             } catch (e: Throwable) {
                 logger.error { "ERROR lights: ${e.message}" }
                 null

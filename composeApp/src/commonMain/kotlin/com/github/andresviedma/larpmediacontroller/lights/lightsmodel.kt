@@ -7,6 +7,7 @@ data class Bulb(
     val id: String,
     val name: String,
     val deviceId: String,
+    val forceNoSmooth: Boolean = false,
 )
 
 @Serializable

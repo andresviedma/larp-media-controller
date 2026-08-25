@@ -14,6 +14,9 @@ class LightConnection(
 ) {
     private var yeelightDevice: YeelightDevice? = null
 
+    private val smoothIfEnabled: SpeedEffect get() = if (bulb.forceNoSmooth) SpeedEffect.sudden else SpeedEffect.smooth
+    private val smoothMillisIfEnabled: Int get() = if (bulb.forceNoSmooth) 0 else 1000
+
     suspend fun setColor(red: Int, green: Int, blue: Int) {
         if (red and green and blue == 0xff) {
             setWhite()
@@ -23,7 +26,7 @@ class LightConnection(
         getYeelightDevice()?.let { device ->
             val brightness = listOf(red, green, blue).maxOf { it.brightnessLevel() }
             device.setPower(isOn = true)
-            device.setColorRgb(rgb(red, green, blue), SpeedEffect.smooth, 1000.milliseconds)
+            device.setColorRgb(rgb(red, green, blue), smoothIfEnabled, smoothMillisIfEnabled.milliseconds)
             device.setBrightness(brightness, SpeedEffect.sudden, 0.milliseconds)
         }
     }
@@ -32,7 +35,7 @@ class LightConnection(
         getYeelightDevice()?.let { device ->
             device.setPower(isOn = true)
             val temperatureLevel = (temperature.coerceIn(0..100) * 48.0).toInt() + 1700
-            device.setWhiteTemperature(temperatureLevel, SpeedEffect.smooth, 1000.milliseconds)
+            device.setWhiteTemperature(temperatureLevel, smoothIfEnabled, smoothMillisIfEnabled.milliseconds)
             device.setBrightness(brightness.coerceIn(1..100), SpeedEffect.sudden, 0.milliseconds)
         }
     }
