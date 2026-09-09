@@ -8,6 +8,7 @@ import com.github.andresviedma.larpmediacontroller.projector.ProjectorController
 import com.github.andresviedma.larpmediacontroller.projector.ProjectorMediaConfig
 import com.github.andresviedma.larpmediacontroller.projector.omxplayer.OmxPlayerProjectorController
 import com.github.andresviedma.larpmediacontroller.projector.vlc.VlcProjectorController
+import com.github.andresviedma.larpmediacontroller.remote.RemoteController
 import com.github.andresviedma.larpmediacontroller.sound.MusicController
 import com.github.andresviedma.larpmediacontroller.sound.MusicControllerConfig
 import com.github.andresviedma.larpmediacontroller.sound.SoundController
@@ -20,12 +21,11 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import larp_media_controller.composeapp.generated.resources.Res
 import net.mamoe.yamlkt.Yaml
 import org.jetbrains.compose.resources.ExperimentalResourceApi
-import kotlin.coroutines.coroutineContext
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalResourceApi::class)
 class LarpController private constructor(
@@ -41,6 +41,7 @@ class LarpController private constructor(
     var remoteVideoController: ProjectorController? = null
     var remoteMusicController: ProjectorController? = null
     var remoteSoundController: ProjectorController? = null
+    var remoteController: RemoteController? = null
 
     fun getFirstScenePosition(): ScenePosition =
         ScenePosition(1, larp.numberOfScenes).takeIf { larp.hasScenes }
@@ -66,6 +67,7 @@ class LarpController private constructor(
                         actualSettings?.effectiveLightColors?.let { lightsController.setBulbColors(it) }
                         actualSettings?.lightwhites?.let { lightsController.setWhites(it) }
                         actualSettings?.lightflows?.let { lightsController.setBulbFlows(it) }
+                        actualSettings?.remoteButtons?.let { remoteController?.pushButtons(it) }
                     },
                     actualSettings?.sound?.let { async { soundController.play(it) } },
                     actualSettings?.remoteVideo?.let { async { remoteVideoController?.play(it) } },
@@ -73,7 +75,7 @@ class LarpController private constructor(
 
                 ) + actualSettings?.delayed?.values.orEmpty().map { delayed ->
                     async {
-                        delay(delayed.afterMillis)
+                        delay(delayed.afterMillis.milliseconds)
                         runDevicesSettings(delayed.settings)
                     }
                 }
@@ -107,6 +109,7 @@ class LarpController private constructor(
                     async { remoteVideoController?.reset() },
                     async { remoteMusicController?.reset() },
                     async { remoteSoundController?.reset() },
+                    async { remoteController?.reset() },
                 )
             }
         }
@@ -121,13 +124,14 @@ class LarpController private constructor(
                 awaitAll(
                     async {
                         lightsController.off()
-                        delay(2000)
+                        delay(2000.milliseconds)
                         lightsController.reset()
                     },
                     async { musicController.reset() },
                     async { remoteVideoController?.reset() },
                     async { remoteMusicController?.reset() },
                     async { remoteSoundController?.reset() },
+                    async { remoteController?.reset() },
                 )
             }
         }
@@ -148,6 +152,7 @@ class LarpController private constructor(
                         runCatching { remoteMusicController?.reset() }
                         runCatching { remoteSoundController?.reset() }
                         runCatching { remoteVideoController?.off() }
+                        runCatching { remoteController?.close() }
                     }
                 )
             }
@@ -223,6 +228,7 @@ class LarpController private constructor(
                 remoteMusicController = projectorController("music", it)
                 remoteSoundController = projectorController("sound", it)
             }
+            larp.devices.remote?.let { remoteController = RemoteController(it) }
 
             loaded = true
         }

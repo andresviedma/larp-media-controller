@@ -94,6 +94,21 @@ a new initialization)
 We are using [Korge](https://korge.org/) for the sound player. It's multiplatform, so it should
 work on every platform. It has been tested with Desktop (Mac) and Android.
 
+### Tuya devices
+
+1. Register the device in the network using SmartLife app while connected to the wifi
+2. Create or update a developer account in platform.tuya.com/cloud
+   * Create an account and login
+   * Create a project. Beware that the data center needs to be the same used in the Smartlife app (Central European for Spain)
+   * Copy the access ID/clientId and client secret, and the project code
+   * In Devices, link your app account
+   * In Service API, add IoT core.
+     * If it was added before it might be expired, in that case Extend the trial period.
+     * You might need the approval in order to use it again.
+3. Use tinytuya console app to get the keys of the devices: `tinytuya wizard`
+   * You'll need to use the API Key and secret to login the account.
+   * You can download then the JSON with the DP name mappings of your registered devices. You can find there the device id and local key. Some times you can also see the protocol version (if it isn't there it is probably 3.3)
+
 ### Remote projector (Raspberry Pi 3+)
 
 We will use a Raspberry PI 3+ with Raspberry OS installed. This OS has VLC player included, we will use

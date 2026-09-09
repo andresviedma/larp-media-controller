@@ -13,7 +13,7 @@ androidx-material = "1.12.0"
 androidx-test-junit = "1.2.1"
 compose-plugin = "1.6.11"
 junit = "4.13.2"
-kotlin = "2.0.20"
+kotlin = "2.3.21"
 kotlinx-coroutines = "1.8.1"
 kotlinx-serialization = "1.7.1"
 
@@ -45,6 +45,7 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 
 jsch = "com.jcraft:jsch:0.1.55"
 korge-core = "com.soywiz.korge:korge-core:5.1.0"
+tinytuya = "io.github.andresviedma.tinytuya:tinytuya:1.0.0-RC1"
 kotlin-logging = "io.github.oshai:kotlin-logging:7.0.0"
 
 ktor-client-auth = { group = "io.ktor", name = "ktor-client-auth", version.ref = "ktor" }

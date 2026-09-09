@@ -4,6 +4,8 @@ import com.github.andresviedma.larpmediacontroller.lights.LightFlow
 import com.github.andresviedma.larpmediacontroller.lights.LightsConfig
 import com.github.andresviedma.larpmediacontroller.projector.ProjectorMediaConfig
 import com.github.andresviedma.larpmediacontroller.projector.RemoteVideoPlayback
+import com.github.andresviedma.larpmediacontroller.remote.RemoteButtonPress
+import com.github.andresviedma.larpmediacontroller.remote.RemotesConfig
 import com.github.andresviedma.larpmediacontroller.sound.MusicControllerConfig
 import com.github.andresviedma.larpmediacontroller.sound.MusicPlayback
 import com.github.andresviedma.larpmediacontroller.sound.SoundControllerConfig
@@ -43,12 +45,14 @@ data class LarpDevicesConfig(
     val music: MusicControllerConfig? = null,
     val sound: SoundControllerConfig? = null,
     val projector: ProjectorMediaConfig? = null,
+    val remote: RemotesConfig? = null,
 ) {
     fun overridenWith(overrides: LarpDevicesConfig?) = LarpDevicesConfig(
         yeelight = overrides?.yeelight ?: yeelight,
         music = overrides?.music ?: music,
         sound = overrides?.sound ?: sound,
         projector = overrides?.projector ?: projector,
+        remote = overrides?.remote ?: remote,
     )
 }
 
@@ -65,7 +69,8 @@ data class DevicesSettings(
     val remoteMusic: MusicPlayback? = null,
     val sound: SoundPlayback? = null,
     val remoteSound: SoundPlayback? = null,
-    val delayed: Map<String, DelayedSettings>? = null
+    val delayed: Map<String, DelayedSettings>? = null,
+    val remoteButtons: List<RemoteButtonPress>? = null,
 ) {
     val effectiveLightColors: Map<String, Int>? get() =
         lightcolors?.minus(lightsoff?.toSet().orEmpty())?.minus(lightwhites?.keys.orEmpty())

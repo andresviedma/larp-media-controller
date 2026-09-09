@@ -12,10 +12,16 @@ plugins {
 }
 
 kotlin {
+    sourceSets.all {
+        languageSettings {
+            optIn("kotlinx.serialization.InternalSerializationApi")
+        }
+    }
+
     androidTarget {
         @OptIn(ExperimentalKotlinGradlePluginApi::class)
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_11)
+            jvmTarget.set(JvmTarget.JVM_21)
         }
     }
     
@@ -54,6 +60,7 @@ kotlin {
             implementation(libs.kotlin.logging)
             implementation(libs.slf4j.api)
             implementation(libs.jsch)
+            implementation(libs.tinytuya)
         }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
