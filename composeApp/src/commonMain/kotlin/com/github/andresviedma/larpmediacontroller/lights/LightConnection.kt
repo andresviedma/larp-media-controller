@@ -26,8 +26,8 @@ class LightConnection(
         getYeelightDevice()?.let { device ->
             val brightness = listOf(red, green, blue).maxOf { it.brightnessLevel() }
             device.setPower(isOn = true)
-            device.setColorRgb(rgb(red, green, blue), smoothIfEnabled, smoothMillisIfEnabled.milliseconds)
             device.setBrightness(brightness, SpeedEffect.sudden, 0.milliseconds)
+            device.setColorRgb(rgb(red, green, blue), smoothIfEnabled, smoothMillisIfEnabled.milliseconds)
         }
     }
 
