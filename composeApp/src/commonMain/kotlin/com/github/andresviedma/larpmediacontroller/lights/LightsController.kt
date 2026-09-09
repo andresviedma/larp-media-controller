@@ -47,13 +47,13 @@ class LightsController(
     }
 
     suspend fun offBulbs(bulbIds: Collection<String>) = ignoreErrors {
-        bulbIds.forEach {
+        bulbIds.asyncProcess {
             getLightConnection(it)?.off()
         }
     }
 
     suspend fun onBulbs(bulbIds: Collection<String>) = ignoreErrors {
-        bulbIds.forEach {
+        bulbIds.asyncProcess {
             getLightConnection(it)?.on()
         }
     }
@@ -77,9 +77,7 @@ class LightsController(
     private suspend fun <T, C: Collection<T>> C.asyncProcess(block: suspend (T) -> Unit) {
         coroutineScope {
             map {
-                async {
-                    block(it)
-                }
+                async { block(it) }
             }.awaitAll()
         }
     }
