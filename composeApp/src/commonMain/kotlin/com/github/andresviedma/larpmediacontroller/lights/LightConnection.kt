@@ -34,9 +34,9 @@ class LightConnection(
     suspend fun setWhite(temperature: Int = 100, brightness: Int = 100) {
         getYeelightDevice()?.let { device ->
             device.setPower(isOn = true)
+            device.setBrightness(brightness.coerceIn(1..100), SpeedEffect.sudden, 0.milliseconds)
             val temperatureLevel = (temperature.coerceIn(0..100) * 48.0).toInt() + 1700
             device.setWhiteTemperature(temperatureLevel, smoothIfEnabled, smoothMillisIfEnabled.milliseconds)
-            device.setBrightness(brightness.coerceIn(1..100), SpeedEffect.sudden, 0.milliseconds)
         }
     }
 
