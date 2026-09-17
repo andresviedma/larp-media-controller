@@ -67,8 +67,8 @@ class LarpController private constructor(
                         actualSettings?.effectiveLightColors?.let { lightsController.setBulbColors(it) }
                         actualSettings?.lightwhites?.let { lightsController.setWhites(it) }
                         actualSettings?.lightflows?.let { lightsController.setBulbFlows(it) }
-                        actualSettings?.remoteButtons?.let { remoteController?.pushButtons(it) }
                     },
+                    actualSettings?.remoteButtons?.let { async { remoteController?.pushButtons(it) } },
                     actualSettings?.sound?.let { async { soundController.play(it) } },
                     actualSettings?.remoteVideo?.let { async { remoteVideoController?.play(it) } },
                     actualSettings?.remoteMusic?.let { async { remoteVideoController?.play(it) } },
@@ -207,7 +207,7 @@ class LarpController private constructor(
 
             val yeelightManager = YeelightManager(enableLog = true)
             lightsController = LightsController(
-                lightsInfo = larp.devices.yeelight?.bulbs.orEmpty(),
+                lightsInfo = larp.devices.yeelight?.bulbs.orEmpty().filter { it.active },
                 yeelight = yeelightManager
             )
             lightsController.refresh()

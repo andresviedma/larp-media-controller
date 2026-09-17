@@ -88,6 +88,7 @@ data class DevicesSettings(
         sound = overrides.sound ?: sound,
         remoteSound = overrides.remoteSound ?: remoteSound,
         delayed = overrides.delayed ?: delayed,
+        remoteButtons = overrides.remoteButtons ?: remoteButtons,
     )
 }
 
