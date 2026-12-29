@@ -1,17 +1,23 @@
-@file:OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@file:OptIn(ExperimentalFoundationApi::class)
 
 package com.github.andresviedma.larpmediacontroller.gui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -43,10 +49,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.github.andresviedma.larpmediacontroller.LarpController
 import com.github.andresviedma.larpmediacontroller.LarpScene
 import com.github.andresviedma.larpmediacontroller.asyncLauncher
@@ -58,6 +67,7 @@ import korlibs.io.async.launch
 fun LarpControllerScreen(larpController: LarpController) {
     var scenePosition by remember { mutableStateOf(larpController.getFirstScenePosition()) }
     var scene by remember { mutableStateOf(larpController.getSceneInfo(scenePosition)) }
+    var actionsBarVisible by remember { mutableStateOf(true) }
 
     val pagerState = rememberPagerState(pageCount = { larpController.larp.numberOfScenes })
 
@@ -159,63 +169,97 @@ fun LarpControllerScreen(larpController: LarpController) {
                         ) {
                             Icon(Icons.AutoMirrored.Default.ArrowForward, contentDescription = "Next")
                         }
-                        IconButton(
-                            onClick = {
-                                asyncLauncher.launch { larpController.runPresetSettings("cutwarning") }
-                            }
-                        ) {
-                            Icon(Icons.Default.Call, contentDescription = "Scene end warning")
-                        }
-                        IconButton(
-                            onClick = {
-                                asyncLauncher.launch { larpController.endOfScene() }
-                            }
-                        ) {
-                            Icon(Icons.Default.Stop, contentDescription = "End of scene")
-                        }
-                        IconButton(
-                            onClick = {
-                                asyncLauncher.launch { larpController.reset() }
-                            }
-                        ) {
-                            Icon(Icons.Default.Clear, contentDescription = "Reset")
-                        }
                     },
                 )
             },
-            floatingActionButton = {
-                FloatingActionButton(
-                    onClick = {
-                        asyncLauncher.launch { larpController.runSceneSettings(scenePosition) }
+            floatingActionButton = { },
+            bottomBar = {
+                BottomAppBar(modifier = Modifier.height(64.dp)) {
+                    MusicPlayerView(larpController)
+                    Spacer(modifier = Modifier.weight(1f))
+                    IconButton(
+                        onClick = {
+                            asyncLauncher.launch { larpController.runSceneSettings(scenePosition) }
+                        }
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = "Play scene")
                     }
-                ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = "Play scene")
+                    IconButton(
+                        onClick = {
+                            asyncLauncher.launch { larpController.runPresetSettings("cutwarning") }
+                        }
+                    ) {
+                        Icon(Icons.Default.Call, contentDescription = "Scene end warning")
+                    }
+                    IconButton(
+                        onClick = {
+                            asyncLauncher.launch { larpController.endOfScene() }
+                        }
+                    ) {
+                        Icon(Icons.Default.Stop, contentDescription = "End of scene")
+                    }
+                    IconButton(
+                        onClick = {
+                            asyncLauncher.launch { larpController.reset() }
+                        }
+                    ) {
+                        Icon(Icons.Default.Clear, contentDescription = "Reset")
+                    }
                 }
             },
-            bottomBar = {
-                BottomAppBar(modifier = Modifier.height(90.dp)) {
-                    FlowRow {
-                        MusicPlayerView(larpController)
-                        for ((actionKey, action) in scene.actions) {
-                            Button(
-                                onClick = {
-                                    asyncLauncher.launch { larpController.runSceneAction(scenePosition, actionKey) }
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { page ->
+                        if (page != scenePosition.number - 1) {
+                            scenePosition = scenePosition.withValidPosition(page + 1)
+                            scene = larpController.getSceneInfo(scenePosition)
+                            globalLarpScenePosition = scenePosition
+                        }
+                        SceneDetailView(scene)
+                    }
+                    AnimatedVisibility(visible = actionsBarVisible) {
+                        Column(
+                            modifier = Modifier
+                                .width(120.dp)
+                                .fillMaxHeight()
+                                .verticalScroll(rememberScrollState())
+                                .padding(4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            for ((actionKey, action) in scene.actions) {
+                                Button(
+                                    onClick = {
+                                        asyncLauncher.launch { larpController.runSceneAction(scenePosition, actionKey) }
+                                    },
+                                    modifier = Modifier
+                                        .widthIn(max = 112.dp)
+                                        .padding(vertical = 4.dp),
+                                ) {
+                                    Text(
+                                        text = action.text,
+                                        fontSize = 11.sp,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
                                 }
-                            ) {
-                                Text(action.text)
                             }
                         }
                     }
                 }
-            },
-        ) {
-            HorizontalPager(state = pagerState) { page ->
-                if (page != scenePosition.number - 1) {
-                    scenePosition = scenePosition.withValidPosition(page + 1)
-                    scene = larpController.getSceneInfo(scenePosition)
-                    globalLarpScenePosition = scenePosition
+                FloatingActionButton(
+                    onClick = { actionsBarVisible = !actionsBarVisible },
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .size(32.dp),
+                ) {
+                    Icon(
+                        if (actionsBarVisible) Icons.AutoMirrored.Default.ArrowForward
+                        else Icons.AutoMirrored.Default.ArrowBack,
+                        contentDescription = if (actionsBarVisible) "Hide actions" else "Show actions",
+                    )
                 }
-                SceneDetailView(scene)
             }
         }
     }
@@ -225,8 +269,7 @@ fun LarpControllerScreen(larpController: LarpController) {
 fun SceneDetailView(scene: LarpScene) {
     Markdown(
         content = scene.description,
-        modifier = Modifier.padding(24.dp)
-            .padding(bottom = (24 * 4).dp)
+        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
             .verticalScroll(rememberScrollState())
     )
 }
