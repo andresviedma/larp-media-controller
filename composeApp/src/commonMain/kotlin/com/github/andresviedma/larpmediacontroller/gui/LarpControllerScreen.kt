@@ -8,24 +8,22 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.BottomAppBar
 import androidx.compose.material.Button
-import androidx.compose.material.Divider
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.FabPosition
@@ -33,8 +31,10 @@ import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
-import androidx.compose.material.ModalDrawer
 import androidx.compose.material.Scaffold
+import androidx.compose.material.ScrollableTabRow
+import androidx.compose.material.Surface
+import androidx.compose.material.Tab
 import androidx.compose.material.Text
 import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
@@ -60,6 +60,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.github.andresviedma.larpmediacontroller.LarpController
 import com.github.andresviedma.larpmediacontroller.LarpScene
 import com.github.andresviedma.larpmediacontroller.asyncLauncher
@@ -73,28 +75,12 @@ fun LarpControllerScreen(larpController: LarpController) {
     var scene by remember { mutableStateOf(larpController.getSceneInfo(scenePosition)) }
     var actionsBarVisible by remember { mutableStateOf(true) }
     var sceneSelectorExpanded by remember { mutableStateOf(false) }
+    var menuDialogShown by remember { mutableStateOf(false) }
 
     val pagerState = rememberPagerState(pageCount = { larpController.larp.numberOfScenes })
 
-    val bulbsDialogShown = remember { mutableStateOf(false) }
-    if (bulbsDialogShown.value) {
-        BulbsDialog(larpController, bulbsDialogShown)
-    }
-    val presetsDialogShown = remember { mutableStateOf(false) }
-    if (presetsDialogShown.value) {
-        PresetsDialog(larpController, presetsDialogShown)
-    }
-    val musicDialogShown = remember { mutableStateOf(false) }
-    if (musicDialogShown.value) {
-        MusicSelectorDialog(larpController, musicDialogShown)
-    }
-    val videoDialogShown = remember { mutableStateOf(false) }
-    if (videoDialogShown.value) {
-        ProjectorDialog(larpController, videoDialogShown)
-    }
-    val serverDialogShown = remember { mutableStateOf(false) }
-    if (serverDialogShown.value) {
-        ProjectorControlDialog(larpController, serverDialogShown)
+    if (menuDialogShown) {
+        MenuDialog(larpController, onDismiss = { menuDialogShown = false })
     }
 
     MaterialTheme {
@@ -102,41 +88,6 @@ fun LarpControllerScreen(larpController: LarpController) {
         Scaffold(
             modifier = Modifier.padding().focusable().onPreviewKeyEvent { true },
             scaffoldState = scaffoldState,
-            drawerContent = {
-                ModalDrawer(
-                    drawerContent = {
-                        Text("Main menu")
-                    }
-                ) {
-                    Column(modifier = Modifier.padding(10.dp)) {
-                        DrawerButton("Apagar", Icons.Default.Lock) {
-                            asyncLauncher.launch { larpController.off() }
-                        }
-                        DrawerButton("Luces", Icons.Default.Star) {
-                            bulbsDialogShown.value = true
-                        }
-                        DrawerButton("Música", Icons.Default.PlayArrow) {
-                            musicDialogShown.value = true
-                        }
-                        larpController.remoteVideoController?.let {
-                            DrawerButton("Vídeos", Icons.Default.PlayArrow) {
-                                videoDialogShown.value = true
-                            }
-                        }
-                        DrawerButton("Presets", Icons.Default.Settings) {
-                            presetsDialogShown.value = true
-                        }
-                        Divider()
-                        Row(modifier = Modifier.height(40.dp)) {}
-                        Divider()
-                        if (larpController.remoteVideoController != null) {
-                            DrawerButton("Proyector") {
-                                serverDialogShown.value = true
-                            }
-                        }
-                    }
-                }
-            },
             topBar = {
                 TopAppBar(
                     title = {
@@ -161,17 +112,6 @@ fun LarpControllerScreen(larpController: LarpController) {
                                     }
                                 }
                             }
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = {
-                                asyncLauncher.launch {
-                                    scaffoldState.drawerState.open()
-                                }
-                            }
-                        ) {
-                            Icon(Icons.Default.Menu, contentDescription = "Menú")
                         }
                     },
                     actions = {
@@ -214,6 +154,9 @@ fun LarpControllerScreen(larpController: LarpController) {
                     modifier = Modifier.height(64.dp),
                     cutoutShape = CircleShape,
                 ) {
+                    IconButton(onClick = { menuDialogShown = true }) {
+                        Icon(Icons.Default.Settings, contentDescription = "Menu")
+                    }
                     IconButton(
                         onClick = {
                             asyncLauncher.launch { larpController.runPresetSettings("cutwarning") }
@@ -297,6 +240,127 @@ fun LarpControllerScreen(larpController: LarpController) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Menu dialog
+// ---------------------------------------------------------------------------
+
+private data class MenuTab(
+    val icon: ImageVector,
+    val label: String,
+    val content: @Composable () -> Unit,
+)
+
+@Composable
+fun MenuDialog(larpController: LarpController, onDismiss: () -> Unit) {
+    val tabs = buildMenuTabs(larpController, onDismiss)
+    var selectedTab by remember { mutableStateOf(0) }
+
+    // val configuration = LocalConfiguration.current
+    val dialogWidth = 320.dp // (configuration.screenWidthDp * 0.85f).dp
+    val dialogHeight = 480.dp // (configuration.screenHeightDp * 0.75f).dp
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(),
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(0.95f), // Modifier.width(dialogWidth).height(dialogHeight),
+            shape = MaterialTheme.shapes.medium,
+            elevation = 8.dp,
+        ) {
+            Column {
+                ScrollableTabRow(
+                    selectedTabIndex = selectedTab,
+                    edgePadding = 0.dp,
+                ) {
+                    tabs.forEachIndexed { index, tab ->
+                        Tab(
+                            selected = selectedTab == index,
+                            onClick = { selectedTab = index },
+                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                        )
+                    }
+                }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    tabs[selectedTab].content()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun buildMenuTabs(larpController: LarpController, onDismiss: () -> Unit): List<MenuTab> {
+    val bulbsVersion = remember { mutableStateOf(0) }
+    val projectorServerStatus = remember { mutableStateOf<androidx.compose.runtime.MutableState<com.github.andresviedma.larpmediacontroller.utils.ServerStatus?>?>(null) }
+
+    return buildList {
+        // Off
+        add(MenuTab(Icons.Default.Lock, "Apagar") {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.weight(1f))
+                Button(onClick = {
+                    asyncLauncher.launch { larpController.off() }
+                    onDismiss()
+                }) {
+                    Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                    Text("Apagar todo")
+                }
+                Spacer(Modifier.weight(1f))
+            }
+        })
+        // Lights
+        add(MenuTab(Icons.Default.Star, "Luces") {
+            BulbsView(larpController, bulbsVersion)
+        })
+        // Music
+        add(MenuTab(Icons.Filled.MusicNote, "Música") {
+            MusicSelectorView(larpController)
+        })
+        // Videos (optional)
+        if (larpController.remoteVideoController != null) {
+            add(MenuTab(Icons.Filled.VideoLibrary, "Vídeos") {
+                ProjectorView(larpController)
+            })
+        }
+        // Presets
+        add(MenuTab(Icons.Default.Settings, "Presets") {
+            PresetsView(larpController)
+        })
+        // Projector server (optional)
+        if (larpController.remoteVideoController != null) {
+            add(MenuTab(Icons.Filled.Tv, "Proyector") {
+                val projectorController = larpController.remoteVideoController!!
+                val serverStatus = remember { mutableStateOf<com.github.andresviedma.larpmediacontroller.utils.ServerStatus?>(null) }
+                if (serverStatus.value == null) {
+                    serverStatus.refreshProjector(projectorController)
+                    Text("Loading...", modifier = Modifier.padding(30.dp))
+                } else {
+                    ProjectorControlView(projectorController, serverStatus)
+                }
+            })
+        }
+    }
+}
+
+private fun androidx.compose.runtime.MutableState<com.github.andresviedma.larpmediacontroller.utils.ServerStatus?>.refreshProjector(
+    projectorController: com.github.andresviedma.larpmediacontroller.projector.ProjectorController,
+) {
+    value = null
+    asyncLauncher.launch {
+        try {
+            value = projectorController.getServerStatus()
+        } catch (_: Throwable) {
+            value = com.github.andresviedma.larpmediacontroller.utils.ServerStatus.notConnected()
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+
 @Composable
 fun SceneDetailView(scene: LarpScene) {
     Markdown(
@@ -304,13 +368,4 @@ fun SceneDetailView(scene: LarpScene) {
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
             .verticalScroll(rememberScrollState())
     )
-}
-
-@Composable
-fun DrawerButton(text: String, icon: ImageVector? = null, onClick: () -> Unit) {
-    Row {
-        icon?.let { Icon(it, contentDescription = text, modifier = Modifier.padding(10.dp)) }
-        Text(text, modifier = Modifier.clickable(onClick = onClick).padding(10.dp).fillMaxWidth())
-    }
-    Divider()
 }
