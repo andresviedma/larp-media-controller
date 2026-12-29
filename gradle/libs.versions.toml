@@ -45,7 +45,7 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 
 jsch = "com.jcraft:jsch:0.1.55"
 korge-core = "com.soywiz.korge:korge-core:5.1.0"
-tinytuya = "io.github.andresviedma.tinytuya:tinytuya:1.0.0-RC1"
+tinytuya = "io.github.andresviedma.tinytuya:tinytuya:1.0.0"
 kotlin-logging = "io.github.oshai:kotlin-logging:7.0.0"
 
 ktor-client-auth = { group = "io.ktor", name = "ktor-client-auth", version.ref = "ktor" }

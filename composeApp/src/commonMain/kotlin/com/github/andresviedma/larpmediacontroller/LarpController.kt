@@ -1,5 +1,6 @@
 package com.github.andresviedma.larpmediacontroller
 
+import com.github.andresviedma.larpmediacontroller.fog.FogController
 import com.github.andresviedma.larpmediacontroller.gui.decreaseSystemVolume
 import com.github.andresviedma.larpmediacontroller.gui.getPlatform
 import com.github.andresviedma.larpmediacontroller.gui.increaseSystemVolume
@@ -42,6 +43,7 @@ class LarpController private constructor(
     var remoteMusicController: ProjectorController? = null
     var remoteSoundController: ProjectorController? = null
     var remoteController: RemoteController? = null
+    var fogController: FogController? = null
 
     fun getFirstScenePosition(): ScenePosition =
         ScenePosition(1, larp.numberOfScenes).takeIf { larp.hasScenes }
@@ -69,6 +71,7 @@ class LarpController private constructor(
                         actualSettings?.lightflows?.let { lightsController.setBulbFlows(it) }
                     },
                     actualSettings?.remoteButtons?.let { async { remoteController?.pushButtons(it) } },
+                    actualSettings?.fog?.let { async { fogController?.send(it.forMillis) } },
                     actualSettings?.sound?.let { async { soundController.play(it) } },
                     actualSettings?.remoteVideo?.let { async { remoteVideoController?.play(it) } },
                     actualSettings?.remoteMusic?.let { async { remoteVideoController?.play(it) } },
@@ -110,6 +113,7 @@ class LarpController private constructor(
                     async { remoteMusicController?.reset() },
                     async { remoteSoundController?.reset() },
                     async { remoteController?.reset() },
+                    async { fogController?.reset() },
                 )
             }
         }
@@ -132,6 +136,7 @@ class LarpController private constructor(
                     async { remoteMusicController?.reset() },
                     async { remoteSoundController?.reset() },
                     async { remoteController?.reset() },
+                    async { fogController?.reset() },
                 )
             }
         }
@@ -153,6 +158,7 @@ class LarpController private constructor(
                         runCatching { remoteSoundController?.reset() }
                         runCatching { remoteVideoController?.off() }
                         runCatching { remoteController?.close() }
+                        runCatching { fogController?.reset() }
                     }
                 )
             }
@@ -229,6 +235,7 @@ class LarpController private constructor(
                 remoteSoundController = projectorController("sound", it)
             }
             larp.devices.remote?.let { remoteController = RemoteController(it) }
+            larp.devices.fogMachine?.let { fogController = FogController(it) }
 
             loaded = true
         }

@@ -1,5 +1,7 @@
 package com.github.andresviedma.larpmediacontroller
 
+import com.github.andresviedma.larpmediacontroller.fog.Fog
+import com.github.andresviedma.larpmediacontroller.fog.FogMachineConfig
 import com.github.andresviedma.larpmediacontroller.lights.LightFlow
 import com.github.andresviedma.larpmediacontroller.lights.LightsConfig
 import com.github.andresviedma.larpmediacontroller.projector.ProjectorMediaConfig
@@ -46,6 +48,7 @@ data class LarpDevicesConfig(
     val sound: SoundControllerConfig? = null,
     val projector: ProjectorMediaConfig? = null,
     val remote: RemotesConfig? = null,
+    val fogMachine: FogMachineConfig? = null,
 ) {
     fun overridenWith(overrides: LarpDevicesConfig?) = LarpDevicesConfig(
         yeelight = overrides?.yeelight ?: yeelight,
@@ -53,6 +56,7 @@ data class LarpDevicesConfig(
         sound = overrides?.sound ?: sound,
         projector = overrides?.projector ?: projector,
         remote = overrides?.remote ?: remote,
+        fogMachine = overrides?.fogMachine ?: fogMachine,
     )
 }
 
@@ -71,6 +75,7 @@ data class DevicesSettings(
     val remoteSound: SoundPlayback? = null,
     val delayed: Map<String, DelayedSettings>? = null,
     val remoteButtons: List<RemoteButtonPress>? = null,
+    val fog: Fog? = null,
 ) {
     val effectiveLightColors: Map<String, Int>? get() =
         lightcolors?.minus(lightsoff?.toSet().orEmpty())?.minus(lightwhites?.keys.orEmpty())
