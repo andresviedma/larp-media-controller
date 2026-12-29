@@ -25,6 +25,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.BottomAppBar
 import androidx.compose.material.Button
 import androidx.compose.material.Divider
+import androidx.compose.material.DropdownMenu
+import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
@@ -68,6 +70,7 @@ fun LarpControllerScreen(larpController: LarpController) {
     var scenePosition by remember { mutableStateOf(larpController.getFirstScenePosition()) }
     var scene by remember { mutableStateOf(larpController.getSceneInfo(scenePosition)) }
     var actionsBarVisible by remember { mutableStateOf(true) }
+    var sceneSelectorExpanded by remember { mutableStateOf(false) }
 
     val pagerState = rememberPagerState(pageCount = { larpController.larp.numberOfScenes })
 
@@ -135,7 +138,27 @@ fun LarpControllerScreen(larpController: LarpController) {
             topBar = {
                 TopAppBar(
                     title = {
-                        Text("${scene.number}. ${scene.title}")
+                        Box {
+                            Text(
+                                "${scene.number}. ${scene.title}",
+                                modifier = Modifier.clickable { sceneSelectorExpanded = true },
+                            )
+                            DropdownMenu(
+                                expanded = sceneSelectorExpanded,
+                                onDismissRequest = { sceneSelectorExpanded = false },
+                            ) {
+                                larpController.larp.scenes.forEachIndexed { index, s ->
+                                    DropdownMenuItem(
+                                        onClick = {
+                                            sceneSelectorExpanded = false
+                                            asyncLauncher.launch { pagerState.scrollToPage(index) }
+                                        }
+                                    ) {
+                                        Text("${s.number}. ${s.title}")
+                                    }
+                                }
+                            }
+                        }
                     },
                     navigationIcon = {
                         IconButton(
