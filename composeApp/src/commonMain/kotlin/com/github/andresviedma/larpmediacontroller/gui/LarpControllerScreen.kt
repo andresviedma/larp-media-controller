@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -27,6 +28,7 @@ import androidx.compose.material.Button
 import androidx.compose.material.Divider
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
+import androidx.compose.material.FabPosition
 import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
@@ -195,18 +197,24 @@ fun LarpControllerScreen(larpController: LarpController) {
                     },
                 )
             },
-            floatingActionButton = { },
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = {
+                        asyncLauncher.launch { larpController.runSceneSettings(scenePosition) }
+                    }
+                ) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = "Play scene")
+                }
+            },
+            floatingActionButtonPosition = FabPosition.End,
+            isFloatingActionButtonDocked = true,
             bottomBar = {
-                BottomAppBar(modifier = Modifier.height(64.dp)) {
+                BottomAppBar(
+                    modifier = Modifier.height(64.dp),
+                    cutoutShape = CircleShape,
+                ) {
                     MusicPlayerView(larpController)
                     Spacer(modifier = Modifier.weight(1f))
-                    IconButton(
-                        onClick = {
-                            asyncLauncher.launch { larpController.runSceneSettings(scenePosition) }
-                        }
-                    ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = "Play scene")
-                    }
                     IconButton(
                         onClick = {
                             asyncLauncher.launch { larpController.runPresetSettings("cutwarning") }
@@ -228,6 +236,7 @@ fun LarpControllerScreen(larpController: LarpController) {
                     ) {
                         Icon(Icons.Default.Clear, contentDescription = "Reset")
                     }
+                    Spacer(modifier = Modifier.width(56.dp))
                 }
             },
         ) { innerPadding ->
