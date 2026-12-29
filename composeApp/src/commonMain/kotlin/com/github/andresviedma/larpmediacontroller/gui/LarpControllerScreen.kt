@@ -143,6 +143,7 @@ fun LarpControllerScreen(larpController: LarpController) {
                         Box {
                             Text(
                                 "${scene.number}. ${scene.title}",
+                                fontSize = 16.sp,
                                 modifier = Modifier.clickable { sceneSelectorExpanded = true },
                             )
                             DropdownMenu(
@@ -213,8 +214,6 @@ fun LarpControllerScreen(larpController: LarpController) {
                     modifier = Modifier.height(64.dp),
                     cutoutShape = CircleShape,
                 ) {
-                    MusicPlayerView(larpController)
-                    Spacer(modifier = Modifier.weight(1f))
                     IconButton(
                         onClick = {
                             asyncLauncher.launch { larpController.runPresetSettings("cutwarning") }
@@ -236,7 +235,8 @@ fun LarpControllerScreen(larpController: LarpController) {
                     ) {
                         Icon(Icons.Default.Clear, contentDescription = "Reset")
                     }
-                    Spacer(modifier = Modifier.width(56.dp))
+                    Spacer(modifier = Modifier.weight(1f))
+                    MusicPlayerView(larpController)
                 }
             },
         ) { innerPadding ->
