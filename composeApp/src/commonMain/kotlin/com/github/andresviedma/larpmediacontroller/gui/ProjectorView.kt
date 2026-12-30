@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.Surface
@@ -37,7 +39,7 @@ fun ProjectorDialog(larpController: LarpController, shouldShowDialog: MutableSta
 
 @Composable
 fun ProjectorView(larpController: LarpController) {
-    Column(modifier = Modifier.padding(10.dp)) {
+    Column(modifier = Modifier.padding(10.dp).verticalScroll(rememberScrollState())) {
         larpController.larp.getAllVideoPlaybacks()
             .filter { it.file != null }
             .distinctBy { it.file }

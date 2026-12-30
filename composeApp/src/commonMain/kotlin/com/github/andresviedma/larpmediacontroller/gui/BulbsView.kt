@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Icon
@@ -48,7 +50,7 @@ fun BulbsDialog(larpController: LarpController, shouldShowDialog: MutableState<B
 fun BulbsView(larpController: LarpController, version: MutableState<Int>) {
     val bulbs = larpController.larp.devices.yeelight?.bulbs.orEmpty()
     var refreshing by remember { mutableStateOf(false) }
-    Column(Modifier.padding(20.dp)) {
+    Column(Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
         bulbs.forEach { bulb ->
             val connection = larpController.lightsController.getLightConnection(bulb.id)
             val enabled = (connection?.isConnected() ?: false)

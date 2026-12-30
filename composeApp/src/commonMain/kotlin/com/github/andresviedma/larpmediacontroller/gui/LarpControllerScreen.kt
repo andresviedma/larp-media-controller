@@ -6,12 +6,14 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -42,11 +44,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -255,32 +257,41 @@ fun MenuDialog(larpController: LarpController, onDismiss: () -> Unit) {
     val tabs = buildMenuTabs(larpController, onDismiss)
     var selectedTab by remember { mutableStateOf(0) }
 
-    // val configuration = LocalConfiguration.current
-    val dialogWidth = 320.dp // (configuration.screenWidthDp * 0.85f).dp
-    val dialogHeight = 480.dp // (configuration.screenHeightDp * 0.75f).dp
-
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Surface(
-            modifier = Modifier.fillMaxSize(0.95f), // Modifier.width(dialogWidth).height(dialogHeight),
+            modifier = Modifier.fillMaxWidth(0.96f).fillMaxHeight(0.94f),
             shape = MaterialTheme.shapes.medium,
             elevation = 8.dp,
         ) {
             Column {
-                ScrollableTabRow(
-                    selectedTabIndex = selectedTab,
-                    edgePadding = 0.dp,
+                Row(
+                    modifier = Modifier
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 2.dp),
                 ) {
                     tabs.forEachIndexed { index, tab ->
-                        Tab(
-                            selected = selectedTab == index,
-                            onClick = { selectedTab = index },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        )
+                        val selected = selectedTab == index
+                        Box(
+                            modifier = Modifier
+                                .height(44.dp)
+                                .width(40.dp)
+                                .clickable { selectedTab = index },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = tab.icon,
+                                contentDescription = tab.label,
+                                tint = if (selected) MaterialTheme.colors.primary
+                                else MaterialTheme.colors.onSurface.copy(alpha = 0.55f),
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
                     }
                 }
+                androidx.compose.material.Divider()
                 Box(modifier = Modifier.fillMaxSize()) {
                     tabs[selectedTab].content()
                 }
@@ -313,7 +324,7 @@ private fun buildMenuTabs(larpController: LarpController, onDismiss: () -> Unit)
             }
         })
         // Lights
-        add(MenuTab(Icons.Default.Star, "Luces") {
+        add(MenuTab(Icons.Default.Lightbulb, "Luces") {
             BulbsView(larpController, bulbsVersion)
         })
         // Music
@@ -327,7 +338,7 @@ private fun buildMenuTabs(larpController: LarpController, onDismiss: () -> Unit)
             })
         }
         // Presets
-        add(MenuTab(Icons.Default.Settings, "Presets") {
+        add(MenuTab(Icons.Default.Scene, "Presets") {
             PresetsView(larpController)
         })
         // Projector server (optional)

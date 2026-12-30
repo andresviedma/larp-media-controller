@@ -3,7 +3,10 @@ package com.github.andresviedma.larpmediacontroller.gui
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.materialIcon
 import androidx.compose.material.icons.materialPath
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
 
 val Icons.Filled.Pause: ImageVector
     get() {
@@ -137,3 +140,19 @@ val Icons.Filled.VideoLibrary: ImageVector
     }
 
 private var _videoLibrary: ImageVector? = null
+
+val Icons.Filled.Scene: ImageVector
+    get() {
+        if (_scene != null) return _scene!!
+        _scene = materialIcon(name = "Filled.Scene") {
+            addPath(
+                pathData = PathParser().parsePathString(
+                    "M20 22v-15q0-0.825-0.588-1.413T18 5h-1v1.3q0 0.3-0.2 0.5t-0.5 0.2H10.7q-0.35 0-0.562-0.375t-0.037-0.725l1.9-4.1q0.175-0.375 0.512-0.588T13.3 1h2.3q0.6 0 1 0.45t0.4 1.05v0.5h1q1.65 0 2.825 1.175t1.175 2.825v15h-2ZM12.7 5h2.3v-2h-1.4l-0.9 2ZM5 22q-1.275 0-2.138-0.863T2 19v-2.5q0-0.825 0.55-1.538t1.45-0.863v-2.1q0-0.825 0.588-1.413T6 10h8q0.825 0 1.413 0.588T16 12v2.1q0.9 0.15 1.45 0.825t0.55 1.575v2.5q0 1.275-0.863 2.138T15 22H5Zm1-10v2.5q0.45 0.375 0.725 0.887t0.275 1.113v0.5h6v-0.5q0-0.6 0.275-1.113t0.725-0.887v-2.5H6Zm-1 8h10q0.45 0 0.725-0.312t0.275-0.688v-2.5q0-0.225-0.138-0.362T15.5 16q-0.225 0-0.362 0.138T15 16.5v2.5H5v-2.5q0-0.225-0.138-0.362T4.5 16q-0.225 0-0.362 0.138T4 16.5v2.5q0 0.375 0.275 0.688t0.725 0.312Zm8-3H7h6ZM6 12h8-8Zm-1 8h10-10Z"
+                ).toNodes(),
+                fill = SolidColor(Color.Black),
+            )
+        }
+        return _scene!!
+    }
+
+private var _scene: ImageVector? = null

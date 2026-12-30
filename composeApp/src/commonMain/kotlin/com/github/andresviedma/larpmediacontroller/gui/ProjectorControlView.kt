@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.Surface
@@ -65,7 +67,7 @@ private fun MutableState<ServerStatus?>.refresh(projectorController: ProjectorCo
 @Composable
 fun ProjectorControlView(projectorController: ProjectorController, serverStatusVar: MutableState<ServerStatus?>) {
     val serverStatus = serverStatusVar.value!!
-    Column(modifier = Modifier.padding(10.dp)) {
+    Column(modifier = Modifier.padding(10.dp).verticalScroll(rememberScrollState())) {
         FieldInfo("Server connected",  serverStatus.serverConnected)
         if (serverStatus.serverConnected) {
             FieldInfo("Video service connected", serverStatus.serviceConnected)

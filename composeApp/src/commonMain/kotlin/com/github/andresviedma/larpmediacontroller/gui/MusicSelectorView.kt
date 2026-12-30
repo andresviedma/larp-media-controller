@@ -35,7 +35,7 @@ fun MusicSelectorDialog(larpController: LarpController, shouldShowDialog: Mutabl
 
 @Composable
 fun MusicSelectorView(larpController: LarpController) {
-    Column(modifier = Modifier.padding(10.dp)) {
+    Column(modifier = Modifier.padding(10.dp).verticalScroll(rememberScrollState())) {
         Row {
             Text(
                 text = "Stop",
@@ -48,25 +48,23 @@ fun MusicSelectorView(larpController: LarpController) {
             )
         }
         Divider()
-        Column(modifier = Modifier.padding(0.dp).verticalScroll(rememberScrollState())) {
-            larpController.larp.getAllMusicPlaybacks()
-                .filter { it.file != null }
-                .distinctBy { it.file }
-                .map { it.file!!.substringBeforeLast('.') to it }
-                .sortedBy { (fileName, _) -> fileName }
-                .forEach { (fileName, playback) ->
-                    Row {
-                        Text(
-                            text = fileName,
-                            modifier = Modifier.clickable(
-                                onClick = {
-                                    asyncLauncher.launch { larpController.musicController.play(playback) }
-                                }
-                            ).padding(10.dp).fillMaxWidth()
-                        )
-                    }
-                    Divider()
+        larpController.larp.getAllMusicPlaybacks()
+            .filter { it.file != null }
+            .distinctBy { it.file }
+            .map { it.file!!.substringBeforeLast('.') to it }
+            .sortedBy { (fileName, _) -> fileName }
+            .forEach { (fileName, playback) ->
+                Row {
+                    Text(
+                        text = fileName,
+                        modifier = Modifier.clickable(
+                            onClick = {
+                                asyncLauncher.launch { larpController.musicController.play(playback) }
+                            }
+                        ).padding(10.dp).fillMaxWidth()
+                    )
                 }
-        }
+                Divider()
+            }
     }
 }
