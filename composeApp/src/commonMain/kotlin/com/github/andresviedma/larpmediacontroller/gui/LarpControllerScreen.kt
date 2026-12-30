@@ -269,27 +269,36 @@ fun MenuDialog(larpController: LarpController, onDismiss: () -> Unit) {
         ) {
             Column {
                 Row(
-                    modifier = Modifier
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 2.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    tabs.forEachIndexed { index, tab ->
-                        val selected = selectedTab == index
-                        Box(
-                            modifier = Modifier
-                                .height(44.dp)
-                                .width(40.dp)
-                                .clickable { selectedTab = index },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = tab.icon,
-                                contentDescription = tab.label,
-                                tint = if (selected) MaterialTheme.colors.primary
-                                else MaterialTheme.colors.onSurface.copy(alpha = 0.55f),
-                                modifier = Modifier.size(22.dp),
-                            )
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = 2.dp),
+                    ) {
+                        tabs.forEachIndexed { index, tab ->
+                            val selected = selectedTab == index
+                            Box(
+                                modifier = Modifier
+                                    .height(44.dp)
+                                    .width(40.dp)
+                                    .clickable { selectedTab = index },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = tab.icon,
+                                    contentDescription = tab.label,
+                                    tint = if (selected) MaterialTheme.colors.primary
+                                    else MaterialTheme.colors.onSurface.copy(alpha = 0.55f),
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
                         }
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Default.Clear, contentDescription = "Close")
                     }
                 }
                 androidx.compose.material.Divider()
