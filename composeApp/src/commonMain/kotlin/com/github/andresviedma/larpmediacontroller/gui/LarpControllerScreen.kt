@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -157,7 +158,7 @@ fun LarpControllerScreen(larpController: LarpController) {
                     cutoutShape = CircleShape,
                 ) {
                     IconButton(onClick = { menuDialogShown = true }) {
-                        Icon(Icons.Default.Settings, contentDescription = "Menu")
+                        Icon(Icons.Default.HomeIotDevice, contentDescription = "Devices")
                     }
                     IconButton(
                         onClick = {
@@ -307,7 +308,7 @@ private fun buildMenuTabs(larpController: LarpController, onDismiss: () -> Unit)
 
     return buildList {
         // Off
-        add(MenuTab(Icons.Default.Lock, "Apagar") {
+        add(MenuTab(Icons.Default.Star, "Comandos") {
             Column(
                 modifier = Modifier.fillMaxSize().padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -323,6 +324,10 @@ private fun buildMenuTabs(larpController: LarpController, onDismiss: () -> Unit)
                 Spacer(Modifier.weight(1f))
             }
         })
+        // Presets
+        add(MenuTab(Icons.Default.Scene, "Presets") {
+            PresetsView(larpController)
+        })
         // Lights
         add(MenuTab(Icons.Default.Lightbulb, "Luces") {
             BulbsView(larpController, bulbsVersion)
@@ -336,13 +341,8 @@ private fun buildMenuTabs(larpController: LarpController, onDismiss: () -> Unit)
             add(MenuTab(Icons.Filled.VideoLibrary, "Vídeos") {
                 ProjectorView(larpController)
             })
-        }
-        // Presets
-        add(MenuTab(Icons.Default.Scene, "Presets") {
-            PresetsView(larpController)
-        })
-        // Projector server (optional)
-        if (larpController.remoteVideoController != null) {
+
+            // Projector server (optional)
             add(MenuTab(Icons.Filled.Tv, "Proyector") {
                 val projectorController = larpController.remoteVideoController!!
                 val serverStatus = remember { mutableStateOf<com.github.andresviedma.larpmediacontroller.utils.ServerStatus?>(null) }
