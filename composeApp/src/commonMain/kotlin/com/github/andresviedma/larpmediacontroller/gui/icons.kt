@@ -172,3 +172,19 @@ val Icons.Filled.HomeIotDevice: ImageVector
     }
 
 private var _homeIotDevice: ImageVector? = null
+
+val Icons.Filled.ModeOffOn: ImageVector
+    get() {
+        if (_modeOffOn != null) return _modeOffOn!!
+        _modeOffOn = materialIcon(name = "Filled.ModeOffOn") {
+            addPath(
+                pathData = PathParser().parsePathString(
+                    "M11.2875 11.7125Q11 11.425 11 11v-8q0-0.425 0.2875-0.7125T12 2q0.425 0 0.7125 0.2875T13 3v8q0 0.425-0.2875 0.7125T12 12q-0.425 0-0.7125-0.2875Zm-2.8 8.575q-1.6375-0.7125-2.85-1.925t-1.925-2.85Q3 13.875 3 12q0-1.525 0.5-2.9625T4.95 6.4q0.275-0.35 0.7-0.3375t0.75 0.3375q0.275 0.275 0.25 0.675t-0.275 0.75q-0.675 0.9-1.025 1.975t-0.35 2.2q0 2.925 2.0375 4.9625T12 19q2.925 0 4.9625-2.0375T19 12q0-1.15-0.3375-2.2375T17.6 7.775q-0.25-0.325-0.275-0.7125t0.25-0.6625q0.3-0.3 0.725-0.3125t0.7 0.3125q0.975 1.2 1.4875 2.625T21 12q0 1.875-0.7125 3.5125t-1.925 2.85q-1.2125 1.2125-2.85 1.925T12 21q-1.875 0-3.5125-0.7125Z"
+                ).toNodes(),
+                fill = SolidColor(Color.Black),
+            )
+        }
+        return _modeOffOn!!
+    }
+
+private var _modeOffOn: ImageVector? = null
