@@ -1,6 +1,7 @@
 package com.github.andresviedma.larpmediacontroller.remote
 
 import com.github.andresviedma.larpmediacontroller.DeviceController
+import com.github.andresviedma.larpmediacontroller.utils.runLoggingError
 import io.github.andresviedma.tinytuya.device.RFRemoteControlDevice
 import io.github.andresviedma.tinytuya.network.DeviceConnectionConfig
 import io.github.andresviedma.tinytuya.protocol.TuyaProtocolVersion
@@ -30,9 +31,11 @@ class RemoteController(
     }
 
     suspend fun pushButton(button: String, afterMillis: Long? = null) {
-        config.rfButtons[button]?.let {
-            newRfDevice().connect().use { device ->
-                device.pushDeviceButton(button, afterMillis)
+        logger.runLoggingError {
+            config.rfButtons[button]?.let {
+                newRfDevice().connect().use { device ->
+                    device.pushDeviceButton(button, afterMillis)
+                }
             }
         }
     }
@@ -46,7 +49,7 @@ class RemoteController(
     }
 
     suspend fun pushButtons(buttons: Collection<RemoteButtonPress>) {
-        runCatching {
+        logger.runLoggingError {
             newRfDevice().connect().use { device ->
                 buttons.asyncProcess { device.pushDeviceButton(it.button, it.afterMillis) }
             }

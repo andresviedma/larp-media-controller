@@ -1,15 +1,19 @@
 package com.github.andresviedma.larpmediacontroller.fog
 
 import com.github.andresviedma.larpmediacontroller.DeviceController
+import com.github.andresviedma.larpmediacontroller.utils.runLoggingError
 import io.github.andresviedma.tinytuya.device.FogMachine
 import io.github.andresviedma.tinytuya.network.DeviceConnectionConfig
 import io.github.andresviedma.tinytuya.protocol.TuyaProtocolVersion
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 class FogController(
     val config: FogMachineConfig,
 ) : DeviceController {
+    private val logger = KotlinLogging.logger {}
+
     override suspend fun reset() {
         send { fogOff() }
     }
@@ -22,6 +26,14 @@ class FogController(
     suspend fun send(forMillis: Long) {
         send { fogOn() }
         delay(forMillis.milliseconds)
+        send { fogOff() }
+    }
+
+    suspend fun fogOn() {
+        send { fogOn() }
+    }
+
+    suspend fun fogOff() {
         send { fogOff() }
     }
 
@@ -43,8 +55,10 @@ class FogController(
     }
 
     private suspend fun send(block: suspend FogMachine.() -> Unit) {
-        newFogDevice().connect().use {
-            it.block()
+        logger.runLoggingError {
+            newFogDevice().connect().use {
+                it.block()
+            }
         }
     }
 }

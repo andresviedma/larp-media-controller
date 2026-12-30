@@ -6,7 +6,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,7 +46,6 @@ import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -311,21 +313,84 @@ private fun buildMenuTabs(larpController: LarpController, onDismiss: () -> Unit)
     val projectorServerStatus = remember { mutableStateOf<androidx.compose.runtime.MutableState<com.github.andresviedma.larpmediacontroller.utils.ServerStatus?>?>(null) }
 
     return buildList {
-        // Off
-        add(MenuTab(Icons.Default.Star, "Comandos") {
+        // Off / commands
+        add(MenuTab(Icons.Default.ActionKey, "Comandos") {
             Column(
-                modifier = Modifier.fillMaxSize().padding(24.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Spacer(Modifier.weight(1f))
-                Button(onClick = {
-                    asyncLauncher.launch { larpController.off() }
-                    onDismiss()
-                }) {
+                val fogController = larpController.fogController
+                if (fogController != null) {
+                    Text("Niebla", style = MaterialTheme.typography.subtitle1)
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colors.primary,
+                            contentColor = MaterialTheme.colors.onPrimary,
+                            elevation = 2.dp,
+                            modifier = Modifier
+                                .height(48.dp)
+                                .pointerInput(fogController) {
+                                    detectTapGestures(
+                                        onPress = {
+                                            asyncLauncher.launch { fogController.fogOn() }
+                                            try {
+                                                tryAwaitRelease()
+                                            } finally {
+                                                asyncLauncher.launch { fogController.fogOff() }
+                                            }
+                                        }
+                                    )
+                                }
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("Niebla (mantener)")
+                            }
+                        }
+                        Button(onClick = { asyncLauncher.launch { fogController.fogOff() } }) {
+                            Text("Niebla off")
+                        }
+                    }
+                }
+
+                val remoteController = larpController.remoteController
+                val rfButtons = larpController.larp.devices.remote?.rfButtons.orEmpty()
+                if (remoteController != null && rfButtons.isNotEmpty()) {
+                    Text("Mandos RF", style = MaterialTheme.typography.subtitle1)
+                    rfButtons.keys.sorted().forEach { key ->
+                        Button(
+                            onClick = { asyncLauncher.launch { remoteController.pushButton(key) } },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(key)
+                        }
+                    }
+                }
+
+                Text("Sistema", style = MaterialTheme.typography.subtitle1)
+                Button(
+                    onClick = { asyncLauncher.launch { larpController.reset() } },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Reset")
+                }
+                Button(
+                    onClick = {
+                        asyncLauncher.launch { larpController.off() }
+                        onDismiss()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     Icon(Icons.Default.ModeOffOn, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                     Text("Apagar todo")
                 }
-                Spacer(Modifier.weight(1f))
             }
         })
         // Presets
